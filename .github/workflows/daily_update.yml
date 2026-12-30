@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pandas numpy requests
-      - run: python src/daily_update.py
+      - run: python SRC/daily_update.py
         env:
           CBBD_KEY: ${{ secrets.CBBD_KEY }}
       - run: |
