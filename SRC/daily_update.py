@@ -6,7 +6,7 @@ import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-RAW = ROOT / "data" / "raw"
+RAW = ROOT / "Reference"
 OUT = ROOT / "output"
 OUT.mkdir(exist_ok=True)
 
