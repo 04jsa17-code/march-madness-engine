@@ -202,7 +202,25 @@ def simulate(team_seeds, final):
         counts = pd.Series(winners).value_counts() / N_SIMS
         odds[label] = odds["TeamID"].map(counts).fillna(0)
     odds["Name"] = odds["TeamID"].map(names)
-    return odds.sort_values("Champion", ascending=False)
+    odds = odds.sort_values("Champion", ascending=False)
+
+    picks = {}
+
+    def lock(slot, tm):
+        picks[slot] = tm
+        for child in [slot_map.loc[slot, "StrongSeed"], slot_map.loc[slot, "WeakSeed"]]:
+            if child in slot_map.index and (bracket[child] == tm).any():
+                lock(child, tm)
+
+    for slot in sorted(rounds, reverse=True) + play_in:
+        if slot not in picks:
+            lock(slot, pd.Series(bracket[slot]).value_counts().idxmax())
+
+    pick_df = pd.DataFrame({"Slot": list(picks.keys()), "TeamID": list(picks.values())})
+    pick_df["Round"] = [int(s[1]) if s.startswith("R") else 0 for s in pick_df["Slot"]]
+    pick_df["Name"] = pick_df["TeamID"].map(names)
+    pick_df = pick_df.sort_values(["Round", "Slot"])
+    return odds, pick_df
 
 
 if __name__ == "__main__":
@@ -220,7 +238,9 @@ if __name__ == "__main__":
 
     auto_bids, at_large = project_field(final, raw)
     team_seeds = seed_field(auto_bids, at_large)
-    odds = simulate(team_seeds, final)
+    odds, picks = simulate(team_seeds, final)
     cols = ["Name", "TeamID", "Round32", "Sweet16", "Elite8", "Final4", "TitleGame", "Champion"]
     odds[cols].to_csv(OUT / "title_odds.csv", index=False)
+    picks[["Round", "Slot", "Name", "TeamID"]].to_csv(OUT / "bracket.csv", index=False)
     print(odds[["Name", "Champion"]].head(10).to_string(index=False))
+    print(len(picks), "bracket picks; champion:", picks.loc[picks["Slot"] == "R6CH", "Name"].iloc[0])
