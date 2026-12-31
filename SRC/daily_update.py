@@ -14,6 +14,10 @@ SEASON = 2027
 SEASON_START = "2026-10-25"
 DAY_ZERO = pd.Timestamp("2026-11-02", tz="UTC")
 
+COEF = 0.1490
+INTERCEPT = 0.0
+N_SIMS = 1_000_000
+
 api_key = os.environ.get("CBBD_KEY")
 if not api_key:
     api_key = (Path.home() / "cbbd_key.txt").read_text().strip()
@@ -123,8 +127,82 @@ def blowout_cap(tg, first_pass):
     return tg
 
 
+def project_field(final, raw):
+    confs = raw[["team", "conference"]].drop_duplicates().dropna()
+    confs["TeamID"] = confs["team"].str.lower().map(id_lookup)
+    confs = confs.dropna(subset=["TeamID"]).drop_duplicates("TeamID")
+    confs["TeamID"] = confs["TeamID"].astype(int)
+
+    pool = final.merge(confs[["TeamID", "conference"]], on="TeamID")
+    pool = pool.sort_values("AdjNet", ascending=False)
+    auto_bids = pool.drop_duplicates("conference").copy()
+    n_at_large = 68 - len(auto_bids)
+    at_large = pool[~pool["TeamID"].isin(auto_bids["TeamID"])].head(n_at_large).copy()
+    return auto_bids, at_large
+
+
+def seed_field(auto_bids, at_large):
+    ff_eleven = at_large.tail(4)
+    ff_sixteen = auto_bids.tail(4)
+    field = pd.concat([auto_bids, at_large])
+    main = field[(~field["TeamID"].isin(ff_eleven["TeamID"])) &
+                 (~field["TeamID"].isin(ff_sixteen["TeamID"]))]
+    main = main.sort_values("AdjNet", ascending=False).reset_index(drop=True).copy()
+
+    regions = ["W", "X", "Y", "Z"]
+    lines = []
+    region_list = []
+    for n in range(1, 17):
+        if n == 11:
+            lines += [n] * 2
+            region_list += ["W", "Z"]
+        elif n == 16:
+            lines += [n] * 2
+            region_list += ["X", "Z"]
+        else:
+            lines += [n] * 4
+            region_list += regions if n % 2 == 1 else regions[::-1]
+    main["Seed"] = [r + str(n).zfill(2) for r, n in zip(region_list, lines)]
+
+    ff = pd.concat([
+        ff_eleven.assign(Seed=["X11a", "X11b", "Y11a", "Y11b"]),
+        ff_sixteen.assign(Seed=["W16a", "W16b", "Y16a", "Y16b"]),
+    ])
+    seeds = pd.concat([main[["Seed", "TeamID"]], ff[["Seed", "TeamID"]]])
+    return dict(zip(seeds["Seed"], seeds["TeamID"]))
+
+
+def simulate(team_seeds, final):
+    r = final.set_index("TeamID")
+    slots = pd.read_csv(RAW / "MNCAATourneySlots.csv").query("Season == 2025")
+    slot_map = slots.set_index("Slot")
+    play_in = [s for s in slots["Slot"] if not s.startswith("R")]
+    rounds = sorted([s for s in slots["Slot"] if s.startswith("R")])
+
+    def win_prob(a, b):
+        tempo = (r["Poss"].loc[a].to_numpy() + r["Poss"].loc[b].to_numpy()) / 2
+        margin = (r["AdjNet"].loc[a].to_numpy() - r["AdjNet"].loc[b].to_numpy()) * tempo / 100
+        return 1 / (1 + np.exp(-(COEF * margin + INTERCEPT)))
+
+    bracket = {seed: np.full(N_SIMS, tid, dtype=np.int32) for seed, tid in team_seeds.items()}
+    for slot in play_in + rounds:
+        a = bracket[slot_map.loc[slot, "StrongSeed"]]
+        b = bracket[slot_map.loc[slot, "WeakSeed"]]
+        bracket[slot] = np.where(np.random.rand(N_SIMS) < win_prob(a, b), a, b)
+
+    labels = {1: "Round32", 2: "Sweet16", 3: "Elite8", 4: "Final4", 5: "TitleGame", 6: "Champion"}
+    odds = pd.DataFrame({"TeamID": list(team_seeds.values())}).drop_duplicates()
+    for rnd, label in labels.items():
+        winners = np.concatenate([bracket[s] for s in rounds if s.startswith(f"R{rnd}")])
+        counts = pd.Series(winners).value_counts() / N_SIMS
+        odds[label] = odds["TeamID"].map(counts).fillna(0)
+    odds["Name"] = odds["TeamID"].map(names)
+    return odds.sort_values("Champion", ascending=False)
+
+
 if __name__ == "__main__":
-    games = clean_games(pull_season())
+    raw = pull_season()
+    games = clean_games(raw)
     first = build_ratings_w(games)
     final = build_ratings_w(blowout_cap(games, first))
     final["Name"] = final["TeamID"].map(names)
@@ -134,3 +212,10 @@ if __name__ == "__main__":
         OUT / "ratings.csv", index=False)
     print(f"{len(games)} team-games, {len(final)} teams")
     print(final[["Rank", "Name", "AdjNet"]].head(10).to_string(index=False))
+
+    auto_bids, at_large = project_field(final, raw)
+    team_seeds = seed_field(auto_bids, at_large)
+    odds = simulate(team_seeds, final)
+    cols = ["Name", "TeamID", "Round32", "Sweet16", "Elite8", "Final4", "TitleGame", "Champion"]
+    odds[cols].to_csv(OUT / "title_odds.csv", index=False)
+    print(odds[["Name", "Champion"]].head(10).to_string(index=False))
