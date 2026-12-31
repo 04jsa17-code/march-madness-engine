@@ -14,7 +14,8 @@ SEASON = 2027
 SEASON_START = "2026-10-25"
 DAY_ZERO = pd.Timestamp("2026-11-02", tz="UTC")
 
-COEF = 0.1490
+COEF = 0.1036
+PREV_COEF = 0.0118
 INTERCEPT = 0.0
 N_SIMS = 1_000_000
 
@@ -174,6 +175,9 @@ def seed_field(auto_bids, at_large):
 
 def simulate(team_seeds, final):
     r = final.set_index("TeamID")
+    prev = pd.read_csv(RAW / "prev_ratings.csv").set_index("TeamID")["PrevNet"]
+    r["PrevNet"] = prev.reindex(r.index).fillna(prev.quantile(0.25))
+
     slots = pd.read_csv(RAW / "MNCAATourneySlots.csv").query("Season == 2025")
     slot_map = slots.set_index("Slot")
     play_in = [s for s in slots["Slot"] if not s.startswith("R")]
@@ -182,7 +186,8 @@ def simulate(team_seeds, final):
     def win_prob(a, b):
         tempo = (r["Poss"].loc[a].to_numpy() + r["Poss"].loc[b].to_numpy()) / 2
         margin = (r["AdjNet"].loc[a].to_numpy() - r["AdjNet"].loc[b].to_numpy()) * tempo / 100
-        return 1 / (1 + np.exp(-(COEF * margin + INTERCEPT)))
+        prev_gap = r["PrevNet"].loc[a].to_numpy() - r["PrevNet"].loc[b].to_numpy()
+        return 1 / (1 + np.exp(-(COEF * margin + PREV_COEF * prev_gap + INTERCEPT)))
 
     bracket = {seed: np.full(N_SIMS, tid, dtype=np.int32) for seed, tid in team_seeds.items()}
     for slot in play_in + rounds:
