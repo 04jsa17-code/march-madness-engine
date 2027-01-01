@@ -1,68 +1,68 @@
 Round,Slot,Name,TeamID
 0,W16,Queens NC,1474
 0,X11,Ohio St,1326
-0,Y11,Arkansas,1116
-0,Y16,Vermont,1436
+0,Y11,Iowa,1234
+0,Y16,MA Lowell,1262
 1,R1W1,Illinois,1228
-1,R1W2,Virginia,1438
-1,R1W3,Arizona,1112
-1,R1W4,Oklahoma St,1329
-1,R1W5,Nebraska,1304
-1,R1W6,Gonzaga,1211
-1,R1W7,Mississippi St,1280
-1,R1W8,Texas Tech,1403
+1,R1W2,Kansas,1242
+1,R1W3,West Virginia,1452
+1,R1W4,St John's,1385
+1,R1W5,Oklahoma St,1329
+1,R1W6,Tennessee,1397
+1,R1W7,Auburn,1120
+1,R1W8,BYU,1140
 1,R1X1,Houston,1222
-1,R1X2,Kansas,1242
-1,R1X3,West Virginia,1452
-1,R1X4,St John's,1385
+1,R1X2,Arizona,1112
+1,R1X3,Virginia,1438
+1,R1X4,Texas,1400
 1,R1X5,Iowa St,1235
-1,R1X6,Tennessee,1397
+1,R1X6,Mississippi St,1280
 1,R1X7,Murray St,1293
-1,R1X8,BYU,1140
+1,R1X8,Texas Tech,1403
 1,R1Y1,Indiana,1231
-1,R1Y2,Duke,1181
-1,R1Y3,UCLA,1417
-1,R1Y4,Texas,1400
-1,R1Y5,Utah St,1429
-1,R1Y6,Auburn,1120
+1,R1Y2,Michigan St,1277
+1,R1Y3,Miami FL,1274
+1,R1Y4,Gonzaga,1211
+1,R1Y5,Nebraska,1304
+1,R1Y6,LSU,1261
 1,R1Y7,Connecticut,1163
-1,R1Y8,Cincinnati,1153
-1,R1Z1,Vanderbilt,1435
-1,R1Z2,Michigan St,1277
-1,R1Z3,Miami FL,1274
+1,R1Y8,USC,1425
+1,R1Z1,Duke,1181
+1,R1Z2,Vanderbilt,1435
+1,R1Z3,UCLA,1417
 1,R1Z4,Florida,1196
-1,R1Z5,Mississippi,1279
-1,R1Z6,LSU,1261
-1,R1Z7,USC,1425
+1,R1Z5,Utah St,1429
+1,R1Z6,Mississippi,1279
+1,R1Z7,Cincinnati,1153
 1,R1Z8,New Mexico,1307
 2,R2W1,Illinois,1228
-2,R2W2,Virginia,1438
-2,R2W3,Arizona,1112
-2,R2W4,Nebraska,1304
+2,R2W2,Kansas,1242
+2,R2W3,West Virginia,1452
+2,R2W4,St John's,1385
 2,R2X1,Houston,1222
-2,R2X2,Kansas,1242
-2,R2X3,West Virginia,1452
-2,R2X4,St John's,1385
+2,R2X2,Arizona,1112
+2,R2X3,Virginia,1438
+2,R2X4,Iowa St,1235
 2,R2Y1,Indiana,1231
-2,R2Y2,Duke,1181
-2,R2Y3,UCLA,1417
-2,R2Y4,Texas,1400
-2,R2Z1,Vanderbilt,1435
-2,R2Z2,Michigan St,1277
-2,R2Z3,Miami FL,1274
+2,R2Y2,Michigan St,1277
+2,R2Y3,Miami FL,1274
+2,R2Y4,Gonzaga,1211
+2,R2Z1,Duke,1181
+2,R2Z2,Vanderbilt,1435
+2,R2Z3,UCLA,1417
 2,R2Z4,Florida,1196
 3,R3W1,Illinois,1228
-3,R3W2,Arizona,1112
+3,R3W2,Kansas,1242
 3,R3X1,Houston,1222
-3,R3X2,Kansas,1242
+3,R3X2,Arizona,1112
 3,R3Y1,Indiana,1231
-3,R3Y2,Duke,1181
-3,R3Z1,Vanderbilt,1435
-3,R3Z2,Michigan St,1277
+3,R3Y2,Michigan St,1277
+3,R3Z1,Duke,1181
+3,R3Z2,Vanderbilt,1435
 4,R4W1,Illinois,1228
 4,R4X1,Houston,1222
-4,R4Y1,Duke,1181
-4,R4Z1,Vanderbilt,1435
+4,R4Y1,Indiana,1231
+4,R4Z1,Duke,1181
 5,R5WX,Illinois,1228
 5,R5YZ,Duke,1181
 6,R6CH,Illinois,1228
